@@ -1,0 +1,12 @@
+{
+  "features": {
+    "graphqltransformer": {
+      "transformerversion": 2,
+      "useexperimentalpipelinedtransformer": true
+    },
+    "codegen": {
+      "useappsyncmodelgenplugin": true,
+      "usedocsgeneratorplugin": true
+    }
+  }
+}

@@ -1,0 +1,207 @@
+# ============================================
+# USER MODEL
+# ============================================
+type User
+  @model
+  @auth(
+    rules: [
+      { allow: owner }
+      { allow: private, operations: [read] }
+      { allow: public, operations: [read] }
+    ]
+  ) {
+  id: ID!
+  email: String! @index(name: "byEmail", queryField: "usersByEmail")
+  username: String! @index(name: "byUsername", queryField: "getUserByUsername")
+  bio: String
+  avatar: String
+  philosophyDNA: PhilosophyDNA
+  credibilityScore: Int
+  posts: [Post] @hasMany(indexName: "byUser", fields: ["id"])
+  comments: [Comment] @hasMany(indexName: "byUser", fields: ["id"])
+  followers: [UserFollows] @hasMany(indexName: "byFollowed", fields: ["id"])
+  following: [UserFollows] @hasMany(indexName: "byFollower", fields: ["id"])
+  rooms: [UserRoom] @hasMany(indexName: "byUser", fields: ["id"])
+  createdAt: AWSDateTime
+  updatedAt: AWSDateTime
+}
+
+# ============================================
+# PHILOSOPHY DNA (embedded, non-model)
+# ============================================
+type PhilosophyDNA {
+  marxismo: Int
+  existencialismo: Int
+  liberalismo: Int
+  libertarianismo: Int
+  pragmatismo: Int
+  postestructuralismo: Int
+  critica: Int
+  conservadurismo: Int
+}
+
+input PhilosophyDNAInput {
+  marxismo: Int
+  existencialismo: Int
+  liberalismo: Int
+  libertarianismo: Int
+  pragmatismo: Int
+  postestructuralismo: Int
+  critica: Int
+  conservadurismo: Int
+}
+
+# ============================================
+# FOLLOW JOIN (explicit, so we can query both sides)
+# ============================================
+type UserFollows @model @auth(rules: [{ allow: owner }, { allow: private, operations: [read] }]) {
+  id: ID!
+  followerID: ID! @index(name: "byFollower", sortKeyFields: ["followedID"])
+  followedID: ID! @index(name: "byFollowed", sortKeyFields: ["followerID"])
+  follower: User @belongsTo(fields: ["followerID"])
+  followed: User @belongsTo(fields: ["followedID"])
+  createdAt: AWSDateTime
+}
+
+# ============================================
+# POST MODEL
+# ============================================
+type Post
+  @model
+  @auth(rules: [{ allow: owner }, { allow: private, operations: [read] }, { allow: public, operations: [read] }]) {
+  id: ID!
+  userID: ID! @index(name: "byUser", sortKeyFields: ["createdAt"])
+  user: User @belongsTo(fields: ["userID"])
+  content: String!
+  postType: PostType!
+  ideologies: [String]
+  concepts: [String]
+  reactions: [Reaction] @hasMany(indexName: "byPost", fields: ["id"])
+  comments: [Comment] @hasMany(indexName: "byPost", fields: ["id"])
+  likesCount: Int
+  commentsCount: Int
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime
+}
+
+enum PostType {
+  HOT_TAKE
+  ESSAY
+  RESOURCE
+  POLL
+  REFERENCE
+}
+
+# ============================================
+# COMMENT MODEL
+# ============================================
+type Comment
+  @model
+  @auth(rules: [{ allow: owner }, { allow: private, operations: [read] }, { allow: public, operations: [read] }]) {
+  id: ID!
+  postID: ID! @index(name: "byPost", sortKeyFields: ["createdAt"])
+  post: Post @belongsTo(fields: ["postID"])
+  userID: ID! @index(name: "byUser")
+  user: User @belongsTo(fields: ["userID"])
+  content: String!
+  parentCommentID: ID @index(name: "byParent")
+  replies: [Comment] @hasMany(indexName: "byParent", fields: ["id"])
+  reactions: [Reaction] @hasMany(indexName: "byComment", fields: ["id"])
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime
+}
+
+# ============================================
+# REACTION MODEL
+# ============================================
+type Reaction @model @auth(rules: [{ allow: owner }, { allow: private, operations: [read] }]) {
+  id: ID!
+  postID: ID @index(name: "byPost")
+  commentID: ID @index(name: "byComment")
+  userID: ID! @index(name: "byUser")
+  user: User @belongsTo(fields: ["userID"])
+  reactionType: ReactionType!
+  createdAt: AWSDateTime
+}
+
+enum ReactionType {
+  LIKE
+  AGREE
+  INTERESTING
+  DISAGREE
+  BRILLIANT
+}
+
+# ============================================
+# ROOM MODEL
+# ============================================
+type Room @model @auth(rules: [{ allow: private }, { allow: public, operations: [read] }]) {
+  id: ID!
+  name: String! @index(name: "byName", queryField: "getRoomByName")
+  description: String
+  roomType: RoomType!
+  members: [UserRoom] @hasMany(indexName: "byRoom", fields: ["id"])
+  membersCount: Int
+  messages: [RoomMessage] @hasMany(indexName: "byRoom", fields: ["id"])
+  createdAt: AWSDateTime
+  updatedAt: AWSDateTime
+}
+
+enum RoomType {
+  PHILOSOPHER
+  IDEOLOGY
+  TOPIC
+  REGION
+  GENERAL
+}
+
+# ============================================
+# ROOM MEMBERSHIP JOIN
+# ============================================
+type UserRoom @model @auth(rules: [{ allow: owner }, { allow: private, operations: [read] }]) {
+  id: ID!
+  userID: ID! @index(name: "byUser", sortKeyFields: ["roomID"])
+  roomID: ID! @index(name: "byRoom", sortKeyFields: ["userID"])
+  user: User @belongsTo(fields: ["userID"])
+  room: Room @belongsTo(fields: ["roomID"])
+  createdAt: AWSDateTime
+}
+
+# ============================================
+# ROOM MESSAGE MODEL
+# ============================================
+type RoomMessage
+  @model
+  @auth(rules: [{ allow: owner }, { allow: private, operations: [read] }, { allow: public, operations: [read] }]) {
+  id: ID!
+  roomID: ID! @index(name: "byRoom", sortKeyFields: ["createdAt"])
+  room: Room @belongsTo(fields: ["roomID"])
+  userID: ID!
+  username: String
+  user: User @belongsTo(fields: ["userID"])
+  content: String!
+  createdAt: AWSDateTime!
+}
+
+# ============================================
+# PHILOSOPHER MODEL
+# ============================================
+type Philosopher @model @auth(rules: [{ allow: private, operations: [read] }, { allow: public, operations: [read] }]) {
+  id: ID!
+  name: String!
+  bio: String
+  mainIdeology: String @index(name: "byIdeology", queryField: "philosophersByIdeology")
+  era: String
+  keyWorks: [String]
+}
+
+# ============================================
+# CONCEPT MODEL
+# ============================================
+type Concept @model @auth(rules: [{ allow: private, operations: [read] }, { allow: public, operations: [read] }]) {
+  id: ID!
+  name: String! @index(name: "byName", queryField: "getConceptByName")
+  definition: String
+  relatedIdeologies: [String]
+  postCount: Int
+}

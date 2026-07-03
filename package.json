@@ -1,0 +1,17 @@
+{
+  "name": "philosophia",
+  "version": "1.0.0",
+  "description": "Social network for philosophy",
+  "private": true,
+  "scripts": {
+    "dev": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "preview": "cd frontend && npm run preview",
+    "amplify:push": "amplify push",
+    "amplify:publish": "amplify publish",
+    "amplify:codegen": "amplify codegen"
+  },
+  "workspaces": [
+    "frontend"
+  ]
+}

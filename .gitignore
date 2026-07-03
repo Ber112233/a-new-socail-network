@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env.local
+.env
+.DS_Store
+*.log
+.amplify/
+amplify/amplifyconfig.json
+amplify/team-provider-info.json
+amplify/#current-cloud-backend/
+amplify/.config/local-*.json
+.aws-amplify/
+frontend/src/amplifyconfiguration.json
+frontend/src/aws-exports.js

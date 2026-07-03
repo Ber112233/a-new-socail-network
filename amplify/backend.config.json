@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "auth": {
+    "cognito": {
+      "service": "Cognito",
+      "providerPlugin": "awscloudformation"
+    }
+  },
+  "api": {
+    "philosophiaAPI": {
+      "service": "AppSync",
+      "providerPlugin": "awscloudformation"
+    }
+  }
+}

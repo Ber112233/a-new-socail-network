@@ -1,0 +1,26 @@
+{
+  "rooms": [
+    { "name": "marxismo", "description": "Debate sobre Marx, teoría de clase y economía política.", "roomType": "IDEOLOGY", "membersCount": 0 },
+    { "name": "existencialismo", "description": "Libertad, angustia, sentido y autenticidad.", "roomType": "IDEOLOGY", "membersCount": 0 },
+    { "name": "liberalismo-libertarianismo", "description": "Libertad individual, mercados y el rol del Estado.", "roomType": "IDEOLOGY", "membersCount": 0 },
+    { "name": "etica-politica", "description": "Justicia, moral y filosofía política aplicada.", "roomType": "TOPIC", "membersCount": 0 },
+    { "name": "general-filosofia", "description": "Conversación abierta sobre cualquier tema filosófico.", "roomType": "GENERAL", "membersCount": 0 }
+  ],
+  "philosophers": [
+    { "name": "Karl Marx", "mainIdeology": "marxismo", "era": "Siglo XIX", "bio": "Filósofo y economista, autor de El Capital.", "keyWorks": ["El Capital", "Manifiesto Comunista"] },
+    { "name": "Jean-Paul Sartre", "mainIdeology": "existencialismo", "era": "Siglo XX", "bio": "Máximo exponente del existencialismo francés.", "keyWorks": ["El ser y la nada"] },
+    { "name": "John Stuart Mill", "mainIdeology": "liberalismo", "era": "Siglo XIX", "bio": "Defensor del utilitarismo y la libertad individual.", "keyWorks": ["Sobre la libertad"] },
+    { "name": "Robert Nozick", "mainIdeology": "libertarianismo", "era": "Siglo XX", "bio": "Filósofo político libertario.", "keyWorks": ["Anarquía, Estado y utopía"] },
+    { "name": "John Dewey", "mainIdeology": "pragmatismo", "era": "Siglo XX", "bio": "Referente del pragmatismo estadounidense.", "keyWorks": ["Democracia y educación"] },
+    { "name": "Michel Foucault", "mainIdeology": "postestructuralismo", "era": "Siglo XX", "bio": "Analizó poder, saber y disciplina.", "keyWorks": ["Vigilar y castigar"] },
+    { "name": "Theodor Adorno", "mainIdeology": "critica", "era": "Siglo XX", "bio": "Escuela de Frankfurt, teoría crítica.", "keyWorks": ["Dialéctica de la Ilustración"] },
+    { "name": "Edmund Burke", "mainIdeology": "conservadurismo", "era": "Siglo XVIII", "bio": "Padre del conservadurismo moderno.", "keyWorks": ["Reflexiones sobre la Revolución en Francia"] }
+  ],
+  "concepts": [
+    { "name": "Alienación", "definition": "Separación del trabajador del producto de su trabajo.", "relatedIdeologies": ["marxismo"], "postCount": 0 },
+    { "name": "Dasein", "definition": "El ser-ahí, el modo de existir humano en Heidegger.", "relatedIdeologies": ["existencialismo"], "postCount": 0 },
+    { "name": "Mano invisible", "definition": "El mercado coordina intereses individuales sin planificación.", "relatedIdeologies": ["liberalismo", "libertarianismo"], "postCount": 0 },
+    { "name": "Biopoder", "definition": "El poder que administra la vida de las poblaciones.", "relatedIdeologies": ["postestructuralismo"], "postCount": 0 },
+    { "name": "Mala fe", "definition": "Autoengaño para evadir la libertad y la responsabilidad.", "relatedIdeologies": ["existencialismo"], "postCount": 0 }
+  ]
+}

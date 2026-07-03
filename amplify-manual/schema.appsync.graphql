@@ -1,0 +1,285 @@
+# =============================================================================
+# Philosophia — PLAIN AppSync schema (no Amplify @model/@auth directives)
+# Paste this into the AppSync console → Schema.
+#
+# The only directive kept is @aws_subscribe, which IS native to AppSync.
+# Field names here match frontend/src/graphql/operations.ts exactly — do not
+# rename them or the app's queries will break.
+# =============================================================================
+
+# ------------------------------- ENUMS ---------------------------------------
+enum PostType { HOT_TAKE ESSAY RESOURCE POLL REFERENCE }
+enum ReactionType { LIKE AGREE INTERESTING DISAGREE BRILLIANT }
+enum RoomType { PHILOSOPHER IDEOLOGY TOPIC REGION GENERAL }
+enum ModelSortDirection { ASC DESC }
+
+# ------------------------------- TYPES ---------------------------------------
+type PhilosophyDNA {
+  marxismo: Int
+  existencialismo: Int
+  liberalismo: Int
+  libertarianismo: Int
+  pragmatismo: Int
+  postestructuralismo: Int
+  critica: Int
+  conservadurismo: Int
+}
+
+type User {
+  id: ID!
+  email: String!
+  username: String!
+  bio: String
+  avatar: String
+  philosophyDNA: PhilosophyDNA
+  credibilityScore: Int
+  createdAt: String
+  updatedAt: String
+}
+
+type Post {
+  id: ID!
+  userID: ID!
+  user: User
+  content: String!
+  postType: PostType!
+  ideologies: [String]
+  concepts: [String]
+  likesCount: Int
+  commentsCount: Int
+  createdAt: String!
+  updatedAt: String
+}
+
+type Comment {
+  id: ID!
+  postID: ID!
+  userID: ID!
+  user: User
+  content: String!
+  parentCommentID: ID
+  createdAt: String!
+  updatedAt: String
+}
+
+type Reaction {
+  id: ID!
+  postID: ID
+  commentID: ID
+  userID: ID!
+  reactionType: ReactionType!
+  createdAt: String
+}
+
+type Room {
+  id: ID!
+  name: String!
+  description: String
+  roomType: RoomType!
+  membersCount: Int
+  createdAt: String
+  updatedAt: String
+}
+
+type UserRoom {
+  id: ID!
+  userID: ID!
+  roomID: ID!
+  createdAt: String
+}
+
+type RoomMessage {
+  id: ID!
+  roomID: ID!
+  userID: ID!
+  username: String
+  content: String!
+  createdAt: String!
+}
+
+type UserFollows {
+  id: ID!
+  followerID: ID!
+  followedID: ID!
+  follower: User
+  followed: User
+  createdAt: String
+}
+
+type Philosopher {
+  id: ID!
+  name: String!
+  bio: String
+  mainIdeology: String
+  era: String
+  keyWorks: [String]
+}
+
+type Concept {
+  id: ID!
+  name: String!
+  definition: String
+  relatedIdeologies: [String]
+  postCount: Int
+}
+
+# --------------------------- CONNECTION WRAPPERS -----------------------------
+type UserConnection { items: [User]! nextToken: String }
+type PostConnection { items: [Post]! nextToken: String }
+type CommentConnection { items: [Comment]! nextToken: String }
+type ReactionConnection { items: [Reaction]! nextToken: String }
+type RoomConnection { items: [Room]! nextToken: String }
+type UserRoomConnection { items: [UserRoom]! nextToken: String }
+type RoomMessageConnection { items: [RoomMessage]! nextToken: String }
+type UserFollowsConnection { items: [UserFollows]! nextToken: String }
+type PhilosopherConnection { items: [Philosopher]! nextToken: String }
+type ConceptConnection { items: [Concept]! nextToken: String }
+
+# ------------------------------- INPUTS --------------------------------------
+input PhilosophyDNAInput {
+  marxismo: Int
+  existencialismo: Int
+  liberalismo: Int
+  libertarianismo: Int
+  pragmatismo: Int
+  postestructuralismo: Int
+  critica: Int
+  conservadurismo: Int
+}
+
+input CreateUserInput {
+  id: ID!
+  email: String!
+  username: String!
+  bio: String
+  avatar: String
+  philosophyDNA: PhilosophyDNAInput
+  credibilityScore: Int
+}
+input UpdateUserInput {
+  id: ID!
+  email: String
+  username: String
+  bio: String
+  avatar: String
+  philosophyDNA: PhilosophyDNAInput
+  credibilityScore: Int
+}
+
+input CreatePostInput {
+  userID: ID!
+  content: String!
+  postType: PostType!
+  ideologies: [String]
+  concepts: [String]
+  likesCount: Int
+  commentsCount: Int
+}
+input DeletePostInput { id: ID! }
+
+input CreateCommentInput {
+  postID: ID!
+  userID: ID!
+  content: String!
+  parentCommentID: ID
+}
+input DeleteCommentInput { id: ID! }
+
+input CreateReactionInput {
+  userID: ID!
+  reactionType: ReactionType!
+  postID: ID
+  commentID: ID
+}
+input DeleteReactionInput { id: ID! }
+
+input CreateRoomInput {
+  name: String!
+  description: String
+  roomType: RoomType!
+  membersCount: Int
+}
+input UpdateRoomInput { id: ID! membersCount: Int description: String }
+
+input CreateUserRoomInput { userID: ID! roomID: ID! }
+input DeleteUserRoomInput { id: ID! }
+
+input CreateRoomMessageInput {
+  roomID: ID!
+  userID: ID!
+  username: String
+  content: String!
+}
+
+input CreateUserFollowsInput { followerID: ID! followedID: ID! }
+input DeleteUserFollowsInput { id: ID! }
+
+input CreatePhilosopherInput {
+  name: String!
+  bio: String
+  mainIdeology: String
+  era: String
+  keyWorks: [String]
+}
+input CreateConceptInput {
+  name: String!
+  definition: String
+  relatedIdeologies: [String]
+  postCount: Int
+}
+
+# Minimal filter used by the feed search (listPosts).
+input StringFilterInput { contains: String eq: String }
+input ModelPostFilterInput {
+  content: StringFilterInput
+  ideologies: StringFilterInput
+  concepts: StringFilterInput
+  and: [ModelPostFilterInput]
+  or: [ModelPostFilterInput]
+}
+
+# ------------------------------- QUERIES -------------------------------------
+type Query {
+  getUser(id: ID!): User
+  getUserByUsername(username: String!): UserConnection          # GSI: byUsername
+  getPost(id: ID!): Post
+  listPosts(limit: Int, nextToken: String, filter: ModelPostFilterInput): PostConnection
+  commentsByPost(postID: ID!, limit: Int, nextToken: String): CommentConnection   # GSI: byPost
+  reactionsByPost(postID: ID!, limit: Int): ReactionConnection                    # GSI: byPost
+  listRooms(limit: Int): RoomConnection
+  getRoom(id: ID!): Room
+  userRoomsByUser(userID: ID!, limit: Int): UserRoomConnection                    # GSI: byUser
+  roomMessagesByRoom(roomID: ID!, limit: Int, sortDirection: ModelSortDirection): RoomMessageConnection  # GSI: byRoom (SK createdAt)
+  userFollowsByFollower(followerID: ID!, limit: Int): UserFollowsConnection        # GSI: byFollower
+  userFollowsByFollowed(followedID: ID!, limit: Int): UserFollowsConnection        # GSI: byFollowed
+  listPhilosophers(limit: Int): PhilosopherConnection
+  philosophersByIdeology(mainIdeology: String!, limit: Int): PhilosopherConnection # GSI: byIdeology
+  listConcepts(limit: Int): ConceptConnection
+}
+
+# ------------------------------ MUTATIONS ------------------------------------
+type Mutation {
+  createUser(input: CreateUserInput!): User
+  updateUser(input: UpdateUserInput!): User
+  createPost(input: CreatePostInput!): Post
+  deletePost(input: DeletePostInput!): Post
+  createComment(input: CreateCommentInput!): Comment
+  deleteComment(input: DeleteCommentInput!): Comment
+  createReaction(input: CreateReactionInput!): Reaction
+  deleteReaction(input: DeleteReactionInput!): Reaction
+  createRoom(input: CreateRoomInput!): Room
+  updateRoom(input: UpdateRoomInput!): Room
+  createUserRoom(input: CreateUserRoomInput!): UserRoom
+  deleteUserRoom(input: DeleteUserRoomInput!): UserRoom
+  createRoomMessage(input: CreateRoomMessageInput!): RoomMessage
+  createUserFollows(input: CreateUserFollowsInput!): UserFollows
+  deleteUserFollows(input: DeleteUserFollowsInput!): UserFollows
+  createPhilosopher(input: CreatePhilosopherInput!): Philosopher
+  createConcept(input: CreateConceptInput!): Concept
+}
+
+# ---------------------------- SUBSCRIPTIONS ----------------------------------
+type Subscription {
+  onCreateRoomMessage(roomID: ID): RoomMessage
+    @aws_subscribe(mutations: ["createRoomMessage"])
+}

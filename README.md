@@ -23,7 +23,17 @@ npm install
 cd frontend && npm install && cd ..
 ```
 
-## 2. Provision the backend (interactive — you must run these)
+## 2. Provision the backend
+
+**Manual AWS Console path (no Amplify CLI):** follow
+[`docs/AWS-CONSOLE-SETUP.md`](docs/AWS-CONSOLE-SETUP.md) — it builds Cognito +
+AppSync + DynamoDB by hand and uses the directive-free schema in
+[`amplify-manual/schema.appsync.graphql`](amplify-manual/schema.appsync.graphql).
+This is the chosen path for this project.
+
+<details>
+<summary>Alternative: Amplify CLI path (interactive)</summary>
+
 
 These commands require your AWS credentials and answer prompts, so they can't be run
 unattended. Run them from the project root:
@@ -50,6 +60,8 @@ amplify codegen add   # choose TypeScript, target: frontend/src/graphql
 
 `amplify push` writes `frontend/src/amplifyconfiguration.json` (and/or `aws-exports.js`)
 which is consumed by `frontend/src/amplify.ts`. Those files are git-ignored.
+
+</details>
 
 ## 3. Run locally
 
